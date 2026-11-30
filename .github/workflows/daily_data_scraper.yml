@@ -120,13 +120,15 @@ jobs:
       run: python iqplus_repair.py "${{ steps.target.outputs.run_date }}" --fill-missing --apply
 
     # Fills open/high/low left at 0 by IDX. Scrape-free, parallel, writes with the service key.
-    # --with-prev also repairs the previous TRADING day (resolved from the DB, not calendar).
+    # repair_ledger repairs today plus only the days it still has on its ledger, so a clean
+    # day costs one DB scan instead of a fixed multi-day sweep. A day that survives
+    # MAX_ATTEMPTS passes fails the run.
     - name: IQPlus repair (open/high/low)
       if: ${{ !cancelled() }}
       env:
         SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-      run: python iqplus_repair.py "${{ steps.target.outputs.run_date }}" --with-prev --apply
+      run: python repair_ledger.py "${{ steps.target.outputs.run_date }}" --apply
    
     - name: commit files
       run: |
