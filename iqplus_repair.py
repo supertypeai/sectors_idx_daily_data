@@ -161,9 +161,15 @@ def main():
     skipped_dates = set()
     probe_calls = 0
     if symbols:
-        probe_symbol = PROBE_SYMBOL if PROBE_SYMBOL in symbols else symbols[0]
-        probe_rows = _fetch_iqplus_rows(probe_symbol, session=session)
+        # Probe the liquid reference ticker even when it needs no repair: a thin symbol from
+        # the repair list can lag a day behind and would make the whole date look unpublished.
+        probe_rows = _fetch_iqplus_rows(PROBE_SYMBOL, session=session)
         probe_calls = 1
+        probe_symbol = PROBE_SYMBOL
+        if not probe_rows:
+            probe_symbol = symbols[0]
+            probe_rows = _fetch_iqplus_rows(probe_symbol, session=session)
+            probe_calls += 1
         if probe_rows:
             newest = max(r['time'] for r in probe_rows)
             stale = [d for d in dates if d > newest]
