@@ -9,10 +9,18 @@
  },
  "2026-12-01": {
   "attempts": 0,
-  "bad": 0,
+  "bad": 92,
   "first_seen": "2026-12-01",
   "in_grace": true,
+  "kind": "ohl",
+  "rows": 943
+ },
+ "2026-12-02": {
+  "attempts": 0,
+  "bad": 0,
+  "first_seen": "2026-12-02",
+  "in_grace": true,
   "kind": "partial",
-  "rows": 827
+  "rows": 169
  }
 }
