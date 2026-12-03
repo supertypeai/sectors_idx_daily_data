@@ -558,3 +558,7 @@
 2026-12-02 21:05:03,332 - INFO: 🟢 Finish upserting data for 2026-12-02, with 943 companies appended
 2026-12-02 21:07:09,297 - INFO: 🟢 Finish upserting data for 2026-12-01, with 943 companies appended
 2026-12-02 21:12:02,607 - INFO: 🟢 Finish upserting data for 2026-11-30, with 943 companies appended
+2026-12-03 11:00:55,080 - INFO: Daily data scrapper started
+2026-12-03 11:01:06,682 - INFO: 🟢 Finish upserting data for 2026-12-03, with 943 companies appended
+2026-12-03 11:01:14,184 - INFO: 🟢 Finish upserting data for 2026-12-02, with 943 companies appended
+2026-12-03 11:01:20,767 - INFO: 🟢 Finish upserting data for 2026-12-01, with 943 companies appended
