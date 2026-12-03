@@ -254,7 +254,11 @@ def main() -> int:
             # for that day yet. Chasing it would turn every holiday red, so it leaves the ledger.
             print(f"{day}: still no rows after repair - treated as no-session, dropped from ledger")
             after[day]["kind"] = "clean"
-    ledger = update(ledger, broken, after, args.apply)
+    # Record every target, not only the ones that were broken at scan time: a day that was
+    # already clean (repaired earlier, or healed between runs) has to leave the ledger too,
+    # otherwise a clean day with old attempts would keep the run red forever.
+    final = {d: (after[d] if d in after else before[d]) for d in targets}
+    ledger = update(ledger, targets, final, args.apply)
     if args.apply:
         save_ledger(ledger)
     for day in broken:

@@ -1,18 +1,1 @@
-{
- "2026-11-30": {
-  "attempts": 0,
-  "bad": 281,
-  "first_seen": "2026-12-01",
-  "in_grace": true,
-  "kind": "ohl",
-  "rows": 944
- },
- "2026-12-02": {
-  "attempts": 0,
-  "bad": 268,
-  "first_seen": "2026-12-02",
-  "in_grace": true,
-  "kind": "ohl",
-  "rows": 943
- }
-}
+{}

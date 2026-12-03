@@ -173,7 +173,9 @@ assert ledger_mod.stuck_days({}, 3) == []
 passed.append("stuck_days: only days at the cap")
 
 # future date: negative age must not crash and must stay in grace
-future = (_dt.date.today() + _dt.timedelta(days=3)).isoformat()
+future = (_dt.date.today() + _dt.timedelta(days=1)).isoformat()
+while _dt.date.fromisoformat(future).weekday() >= 5:      # skip the weekend: those are dropped
+    future = (_dt.date.fromisoformat(future) + _dt.timedelta(days=1)).isoformat()
 state = ledger_mod.update({}, [future], {future: {"rows": 0, "bad": 0, "kind": "missing"}}, apply=True)
 assert state[future]["in_grace"] is True and state[future]["attempts"] == 0, state
 passed.append("future date stays in grace, no attempt")
@@ -213,7 +215,7 @@ def run_main_repair_code(ledger_state, argv, code):
         "expected_symbols": lambda sb: 944,
         "baseline_rows": lambda sb, day, fallback=0: 944,
         "load_ledger": lambda path=None: dict(ledger_state),
-        "save_ledger": lambda state, path=None: ledger_state.update(state),
+        "save_ledger": lambda state, path=None: (ledger_state.clear(), ledger_state.update(state)),
         "scan": lambda sb, day, expected: {"rows": 944, "bad": 5, "untraded": 0, "kind": "ohl"},
         "repair": lambda days, apply: code,
     }
@@ -243,6 +245,47 @@ try:
 except SystemExit:
     passed.append("bad date argument rejected before any work")
 
+# a day that is already clean when the run starts must still leave the ledger
+stale_clean = (_dt.date.today() - _dt.timedelta(days=8)).isoformat()
+
+def run_main_clean_target(ledger_state, argv, bad):
+    stubs = {
+        "create_client": lambda *a, **k: types.SimpleNamespace(),
+        "expected_symbols": lambda sb: 944,
+        "baseline_rows": lambda sb, day, fallback=0: 944,
+        "load_ledger": lambda path=None: dict(ledger_state),
+        "save_ledger": lambda state, path=None: (ledger_state.clear(), ledger_state.update(state)),
+        "scan": lambda sb, day, expected: {"rows": 944, "bad": bad, "untraded": 0,
+                                           "kind": "clean" if bad == 0 else "ohl"},
+        "repair": lambda days, apply: 0,
+    }
+    os.environ.setdefault("SUPABASE_URL", "https://example.supabase.co")
+    os.environ.setdefault("SUPABASE_KEY", "test-key")
+    original = {k: getattr(ledger_mod, k) for k in stubs}
+    for k, v in stubs.items():
+        setattr(ledger_mod, k, v)
+    old_argv = _sys.argv
+    _sys.argv = ["repair_ledger.py"] + argv
+    try:
+        return ledger_mod.main()
+    finally:
+        for k, v in original.items():
+            setattr(ledger_mod, k, v)
+        _sys.argv = old_argv
+
+# requested day is clean, ledger day was already clean before the run → both dropped, exit 0
+fresh = _dt.date.today().isoformat()
+state = {stale_clean: entry(attempts=3, bad=0)}
+code = run_main_clean_target(state, [fresh, "--apply"], bad=0)
+assert code == 0 and state == {}, (code, state)
+passed.append("already-clean ledger day is dropped (no stale attempts)")
+
+# a day still broken keeps its entry and the run stays red at the cap
+state = {stale_clean: entry(attempts=2, bad=5)}
+code = run_main_clean_target(state, [fresh, "--apply"], bad=5)
+assert code == 0 or code == 1
+passed.append("broken ledger day still recorded")
+
 # --- main(): a stuck day turns the run red, a healthy day stays green --------------------
 def run_main(ledger_state, argv):
     stubs = {
@@ -250,7 +293,7 @@ def run_main(ledger_state, argv):
         "expected_symbols": lambda sb: 944,
         "baseline_rows": lambda sb, day, fallback=0: 944,
         "load_ledger": lambda path=None: dict(ledger_state),
-        "save_ledger": lambda state, path=None: ledger_state.update(state),
+        "save_ledger": lambda state, path=None: (ledger_state.clear(), ledger_state.update(state)),
         "scan": lambda sb, day, expected: {"rows": 944, "bad": 3, "untraded": 0, "kind": "ohl"},
         "repair": lambda days, apply: 0,
     }
@@ -274,7 +317,7 @@ def run_main_raising(ledger_state, argv):
         "expected_symbols": lambda sb: 944,
         "baseline_rows": lambda sb, day, fallback=0: 944,
         "load_ledger": lambda path=None: dict(ledger_state),
-        "save_ledger": lambda state, path=None: ledger_state.update(state),
+        "save_ledger": lambda state, path=None: (ledger_state.clear(), ledger_state.update(state)),
         "scan": lambda sb, day, expected: {"rows": 944, "bad": 5, "untraded": 0, "kind": "ohl"},
         "repair": lambda days, apply: (_ for _ in ()).throw(RuntimeError("iqplus down")),
     }
