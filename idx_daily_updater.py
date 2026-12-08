@@ -117,7 +117,17 @@ def _preserve_ohl(df, date_str, existing):
     return df, filled
 
 
-def scrape_date(date_str, existing):
+def _fetch_split_dates(dates, today):
+    # Ex-dates whose history the split job has adjusted (or is about to): IDX still serves the
+    # raw pre-split price for the days before them, so those days must not be refreshed.
+    rows = (supabase.table('idx_stock_split')
+            .select('symbol,date,applied_on').gt('date', min(dates).strftime('%Y-%m-%d'))
+            .order('date').execute().data)
+    return {r['symbol']: r['date'] for r in rows
+            if r['applied_on'] or r['date'] <= today.strftime('%Y-%m-%d')}
+
+
+def scrape_date(date_str, existing, split_dates):
     upload_data = get_daily_data(date_str)
     if upload_data is None:
         return None, 0
@@ -128,6 +138,9 @@ def scrape_date(date_str, existing):
     active_company = supabase.table("idx_active_company_profile").select("symbol").execute()
     active_syms = pd.DataFrame(active_company.data).symbol.unique()
     upload_data = upload_data[upload_data.symbol.isin(active_syms)].copy()
+
+    pre_split = upload_data.symbol.map(split_dates).fillna('') > date_str
+    upload_data = upload_data[~pre_split]
 
     upload_data, preserved = _preserve_ohl(upload_data, date_str, existing)
     return upload_data, preserved
@@ -159,6 +172,7 @@ if __name__ == "__main__":
     print(f'Dates: {" ".join(str(d) for d in dates)}')
 
     existing = _fetch_existing_ohl(dates)
+    split_dates = _fetch_split_dates(dates, datetime.now(ZoneInfo('Asia/Jakarta')).date())
 
     # On a weekend the target is not fetched at all, so the refresh dates are what the run
     # is really responsible for: a failure there must still mark the run red.
@@ -168,7 +182,7 @@ if __name__ == "__main__":
         date_str = d.strftime('%Y-%m-%d')
         is_failure = (d == target) or not target_is_fetched
         try:
-            upload_data, preserved = scrape_date(date_str, existing)
+            upload_data, preserved = scrape_date(date_str, existing, split_dates)
         except Exception as e:
             msg = f'🔴 Failed scraping IDX for {date_str}: {e}'
             print(msg)
