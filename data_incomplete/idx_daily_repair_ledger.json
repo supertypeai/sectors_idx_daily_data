@@ -1,1 +1,10 @@
-{}
+{
+ "2026-12-23": {
+  "attempts": 0,
+  "bad": 111,
+  "first_seen": "2026-12-23",
+  "in_grace": true,
+  "kind": "ohl",
+  "rows": 945
+ }
+}
