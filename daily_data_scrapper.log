@@ -646,3 +646,7 @@
 2026-12-24 11:01:34,979 - INFO: ⚪ No trading data for 2026-12-24, nothing to upsert
 2026-12-24 11:01:46,699 - INFO: 🟢 Finish upserting data for 2026-12-23, with 945 companies appended
 2026-12-24 11:02:23,093 - INFO: 🟢 Finish upserting data for 2026-12-22, with 945 companies appended
+2026-12-24 21:00:51,992 - INFO: Daily data scrapper started
+2026-12-24 21:01:44,203 - INFO: ⚪ No trading data for 2026-12-24, nothing to upsert
+2026-12-24 21:03:45,173 - INFO: 🟢 Finish upserting data for 2026-12-23, with 945 companies appended
+2026-12-24 21:05:46,866 - INFO: 🟢 Finish upserting data for 2026-12-22, with 945 companies appended
