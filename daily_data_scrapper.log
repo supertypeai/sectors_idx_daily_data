@@ -658,3 +658,7 @@
 2026-12-25 21:01:43,329 - INFO: ⚪ No trading data for 2026-12-25, nothing to upsert
 2026-12-25 21:03:10,485 - INFO: ⚪ No trading data for 2026-12-24, nothing to upsert
 2026-12-25 21:04:37,643 - INFO: 🟢 Finish upserting data for 2026-12-23, with 945 companies appended
+2026-12-26 21:00:56,171 - INFO: Daily data scrapper started
+2026-12-26 21:01:43,868 - INFO: ⚪ No trading data for 2026-12-25, nothing to upsert
+2026-12-26 21:01:58,703 - INFO: ⚪ No trading data for 2026-12-24, nothing to upsert
+2026-12-26 21:08:56,667 - ERROR: 🔴 Failed scraping IDX for 2026-12-23: IDX blocked every route (plain: ConnectionError: HTTPSConnectionPool(host='www.idx.co.id', port=443): Max retries exceeded with u; firefox133/proxy: Timeout; firefox133/direct: HTTPError; tor145/proxy: Timeout; tor145/direct: HTTPError; safari17_0/proxy: Timeout; safari17_0/direct: HTTPError; safari17_2_ios/proxy: Timeout; safari17_2_ios/direct: HTTPError; firefox133/proxy: Timeout; firefox133/direct: HTTPError; tor145/proxy: Timeout; tor145/direct: HTTPError; safari17_0/proxy: Timeout; safari17_0/direct: HTTPError; safari17_2_ios/proxy: Timeout; safari17_2_ios/direct: HTTPError)
